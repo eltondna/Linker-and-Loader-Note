@@ -47,3 +47,113 @@
 
 
 一个例程或一组例程使用的所有地址都被放置在一个作为“地址池”的数组中，初始化代码将某一个机器寄存器指向这个数组，当需要时，代码会将该寄存器作为基址寄存器从地址池中加载所需指针。链接器需要由被程序使用的所有地址来创建这个数组
+
+
+## Executable file 
+
+### 1. a.out
+
+**a.out header**:
+int a_magic;
+int a_text;    
+int a_data;
+int a_bss;
+int a_syms;
+int a_entry;
+int a_trsize;
+int a_drsize;
+
+i.e. a Hello.c file, after compiled to a object file, will have the following section:
+
+.text 
+.data
+.bss
+.rodata
+.comment
+.debug
+.relocation_text
+.relocation_data
+.symtab
+
+### Structure of section
+1. **.relocation_text / .relocation_data**
+
+The entry of the relocation section :
+``` cpp
+   struct{
+      int r_address;              // Offset in section to fix
+      unsigned int r_symbolnum;   // Index in the symbol table
+      unsigned int r_pcrel;       // Is PC-relative ? (Function or Variable)
+      unsigned int r_length;      // 0=byte, 1=word, 2=long
+      unsigned int r_extern;      
+      unsigned int r_baserel;     // Base relative
+      unsigned int r_jumptable;   // jump table relocation ?
+      unsigned int r_relative;    // relative relocation ?
+      unsigned int r_copy;        // Runtime Copy ?
+   }
+```
+
+
+
+
+so now we have compiled Hello.c and World.c -> Hello.o , World.o, we want to link them together into a executable file. What is the process be like ?
+
+**Phrase 1: Build Layout plan and global symbol map**
+The linker will do before copying any bytes
+1a. Scan all the input files
+- Record size of .text, .data and .bss
+
+1b. Assign and update Base addresses for each file
+```python
+  next_text = 0x1000
+  next_data = 0x3000
+  for each file:
+    file.text_base = next_text
+    file.data_base = next_data
+
+    next_text += file.text_size
+    next_data += file.data_size
+```
+1c. Compute and update each symbol final absolute address immediately in each files' symbol table
+```python
+  if symbol.section == .text:
+      symbol.addr = file.text_base + symbol.offset
+  if symbol.section == .data:
+      symbol.addr = file.data_base + symbol.offset
+```
+
+**Phrase 2: Copy sections and Apply relocation**
+Now it actually builds the binary output image:
+2a. Allocate output buffer (for all .text + .data)
+2b. For each .o file:
+    - Copy `.text` and `.data` to the correct offset (using its planned base address).
+2c. Iterate through each relocation entry:
+    - Use the text_base address and data_base address of that .o file
+    - Patch the corresponding location in the output buffer
+ 
+i.e. 
+1. The linker reads a relocation entry: 
+```c
+  r_address = 0x12  // inside foo.o’s .text
+  r_symbolnum = 7   // points to "bar" in foo.o’s local symbol table
+```
+
+2. It knows `foo.o’s` .text base address in output, say 0x1000.
+So the actual output address to patch is:
+`output_patch_addr = base_of_text(foo.o) + r_address;`
+
+3. It looks up symbol #7 in `foo.o’s` symbol table → name `bar`.
+Using the global symbol map, it finds:
+`bar → 0x2000`
+
+4. It computes the correct relocated value and writes it into the output buffer at `output_patch_addr`
+   - Write 0x1012 -> function entry address of bar() at 0x2000 (instruction: call 00000000 -> call 0x1012)
+
+
+
+
+
+
+
+
+
