@@ -158,7 +158,8 @@ Using the global symbol map, it finds:
 
 **1. NMAGIC** 
 This is the original scheme. So basically the layout looks like this 
+```c
 ---------------------------------------------------------
 | 32 Byte Headers | .text (read-only | .data (read-write|
 ---------------------------------------------------------
-
+```
