@@ -77,6 +77,7 @@ i.e. a Hello.c file, after compiled to a object file, will have the following se
 .relocation_text
 .relocation_data
 .symtab
+.string
 
 ### Structure of section
 1. **.relocation_text / .relocation_data**
@@ -163,3 +164,65 @@ This is the original scheme. So basically the layout looks like this
 | 32 Byte Headers | .text (read-only | .data (read-write|
 ---------------------------------------------------------
 ```
+
+
+**2. ZMAGIC**
+
+**3. QMAGIC**
+
+
+
+#### More on Symbol and String Table in a.out
+
+
+
+
+### ELF 
+
+ELF file has 3 types
+- Relocatable: Created by compilers and assemblers but need to be processed by the linker before running
+- Executable: All relocation done and all symbols resolved except perhaps shared library symbols to be resolved at runtime.
+- Share Objects: shared libraries, containing both symbol information for the linker and directly runnable code for runtime
+
+**Structure of ELF file**
+
+```c
+----------------------------------
+| ELF Header                     |
+----------------------------------
+| Program Header/ Section Header |
+----------------------------------
+| Sections / Segments            |
+----------------------------------
+...                             ...
+----------------------------------
+| Program Header/ Section Header |
+----------------------------------
+| Sections / Segments            |
+----------------------------------
+```
+
+**1. ELF Header**
+```c
+   char magic[4];         //
+   char class;
+   char byteorder;
+   char hversion;
+
+   short filetype;
+   short archtype;
+   int fversion;
+   int entry;
+   int phdrpos;
+   int shdrpos;
+   int flags;
+   short hdrsize;
+   short phdrent;
+   short phdrcnt;
+   short shdrent; 
+   short phdrcnt; 
+   short strsec; 
+```
+
+
+
