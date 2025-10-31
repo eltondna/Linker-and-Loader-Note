@@ -54,14 +54,17 @@
 ### 1. a.out
 
 **a.out header**:
-int a_magic;
-int a_text;    
-int a_data;
-int a_bss;
-int a_syms;
-int a_entry;
-int a_trsize;
-int a_drsize;
+```c
+int a_magic;      // Magic Number 
+int a_text;       // Text Segment Size 
+int a_data;       // Data Segment Size
+int a_bss;        // Unintialized data size
+int a_syms;       // Symbol Table Size 
+int a_entry;      // Program Entry Address
+int a_trsize;     // Text Relocation Table Size
+int a_drsize;     // Data Relocation Table Size
+```
+
 
 i.e. a Hello.c file, after compiled to a object file, will have the following section:
 
@@ -151,9 +154,11 @@ Using the global symbol map, it finds:
 
 
 
+### How the OS load a program file and start the process
 
-
-
-
-
+**1. NMAGIC** 
+This is the original scheme. So basically the layout looks like this 
+---------------------------------------------------------
+| 32 Byte Headers | .text (read-only | .data (read-write|
+---------------------------------------------------------
 
